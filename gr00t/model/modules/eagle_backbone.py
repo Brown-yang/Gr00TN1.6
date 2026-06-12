@@ -38,13 +38,32 @@ class EagleBackbone(torch.nn.Module):
             extra_kwargs["torch_dtype"] = torch.bfloat16
 
         if model_name == "nvidia/Eagle-Block2A-2B-v2":
-            assert use_flash_attention, (
-                "nvidia/Eagle-Block2A-2B-v2 requires flash attention by default"
-            )
+            # NOTE: We prefer FlashAttention2 for performance, but in constrained
+            # environments users may be unable to install `flash_attn` (e.g. no access
+            # to GitHub wheels). In that case we fall back to SDPA to keep inference usable.
             assert load_bf16, "nvidia/Eagle-Block2A-2B-v2 requires bfloat16 by default"
             eagle_path = os.path.join(os.path.dirname(__file__), "nvidia", "Eagle-Block2A-2B-v2")
             config = AutoConfig.from_pretrained(eagle_path, trust_remote_code=True)
-            self.model = AutoModel.from_config(config, trust_remote_code=True)
+            try:
+                self.model = AutoModel.from_config(
+                    config,
+                    trust_remote_code=True,
+                    **extra_kwargs,
+                )
+            except ImportError as e:
+                # Common case: FlashAttention2 requested but `flash_attn` isn't installed.
+                if use_flash_attention:
+                    print(
+                        f"[EagleBackbone] FlashAttention2 unavailable ({e}). Falling back to SDPA."
+                    )
+                    self.model = AutoModel.from_config(
+                        config,
+                        trust_remote_code=True,
+                        attn_implementation="sdpa",
+                        torch_dtype=torch.bfloat16 if load_bf16 else None,
+                    )
+                else:
+                    raise
         else:
             raise ValueError(f"Model {model_name} not supported")
 

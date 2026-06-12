@@ -25,6 +25,16 @@ out/
 recordings/
 plots/
 *.npz
+*.whl
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.engine
+*.trt
+checkpoints/
+checkpoint-*/
 
 # C extensions
 *.so

@@ -67,7 +67,21 @@ fi
 
 cd "$REPO_ROOT"
 
-echo "Running uv sync (torch==2.7.1+cu128 from pytorch-cu128 index)..."
+# Optional offline / air-gapped installs: point to a directory containing pre-downloaded
+# wheels (e.g. torch/torchvision +cu128, flash-attn). uv will prefer matching wheels from
+# find-links. Flash-attn is additionally pinned via a repo-relative path in pyproject.toml;
+# if that file is missing here but present under GR00T_LOCAL_WHEELS, we symlink it.
+if [ -n "${GR00T_LOCAL_WHEELS:-}" ] && [ -d "$GR00T_LOCAL_WHEELS" ]; then
+    export UV_FIND_LINKS="$GR00T_LOCAL_WHEELS"
+    echo "GR00T_LOCAL_WHEELS=$GR00T_LOCAL_WHEELS → UV_FIND_LINKS set for uv sync"
+    FLASH_WHEEL_NAME="flash_attn-2.7.4.post1+cu12torch2.7cxx11abiFALSE-cp310-cp310-linux_x86_64.whl"
+    if [ ! -f "$REPO_ROOT/$FLASH_WHEEL_NAME" ] && [ -f "$GR00T_LOCAL_WHEELS/$FLASH_WHEEL_NAME" ]; then
+        ln -sfn "$GR00T_LOCAL_WHEELS/$FLASH_WHEEL_NAME" "$REPO_ROOT/$FLASH_WHEEL_NAME"
+        echo "Linked $FLASH_WHEEL_NAME into repo root (required by [tool.uv.sources] path)."
+    fi
+fi
+
+echo "Running uv sync (torch==2.7.1+cu128 from pytorch-cu128 index or find-links)..."
 uv sync
 
 echo "Installing package in editable mode..."

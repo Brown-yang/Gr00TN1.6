@@ -37,6 +37,8 @@ EMBODIMENT_TAG_TO_PROJECTOR_INDEX = {
     "behavior_r1_pro": 24,
     ##### Pre-registered posttrain embodiment ids #####
     "unitree_g1": 8,
+    # Unitree G1 with Inspire dexterous hands. Reuse G1 projector id by default.
+    "unitree_g1_inspire": 8,
     "libero_panda": 2,
     "oxe_google": 0,
     "oxe_widowx": 1,

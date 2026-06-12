@@ -10,6 +10,50 @@ from gr00t.data.types import (
 
 MODALITY_CONFIGS = {
     ##### Pre-registered posttrain configurations #####
+    "gr1": {
+        "video": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=["ego_view"],
+        ),
+        "state": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=[
+                "left_arm",
+                "left_hand",
+                "left_leg",
+                "neck",
+                "right_arm",
+                "right_hand",
+                "right_leg",
+                "waist",
+            ],
+        ),
+        "action": ModalityConfig(
+            delta_indices=list(range(0, 16)),
+            modality_keys=[
+                "left_arm",
+                "left_hand",
+                "left_leg",
+                "neck",
+                "right_arm",
+                "right_hand",
+                "right_leg",
+                "waist",
+            ],
+            action_configs=[
+                ActionConfig(
+                    rep=ActionRepresentation.ABSOLUTE,
+                    type=ActionType.NON_EEF,
+                    format=ActionFormat.DEFAULT,
+                )
+            ]
+            * 8,
+        ),
+        "language": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=["annotation.human.coarse_action"],
+        ),
+    },
     "unitree_g1": {
         "video": ModalityConfig(
             delta_indices=[0],
@@ -86,6 +130,60 @@ MODALITY_CONFIGS = {
         "language": ModalityConfig(
             delta_indices=[0],
             modality_keys=["annotation.human.task_description"],
+        ),
+    },
+    "unitree_g1_inspire": {
+        "video": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=["ego_view"],
+        ),
+        "state": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=[
+                "left_arm",
+                "left_hand",
+                "right_arm",
+                "right_hand",
+            ],
+        ),
+        "action": ModalityConfig(
+            delta_indices=list(range(16)),
+            modality_keys=[
+                "left_arm",
+                "left_hand",
+                "right_arm",
+                "right_hand",
+            ],
+            action_configs=[
+                # left_arm
+                ActionConfig(
+                    rep=ActionRepresentation.RELATIVE,
+                    type=ActionType.NON_EEF,
+                    format=ActionFormat.DEFAULT,
+                ),
+                # left_hand (dexterous hand joints; assumed absolute joint targets)
+                ActionConfig(
+                    rep=ActionRepresentation.ABSOLUTE,
+                    type=ActionType.NON_EEF,
+                    format=ActionFormat.DEFAULT,
+                ),
+                # right_arm
+                ActionConfig(
+                    rep=ActionRepresentation.RELATIVE,
+                    type=ActionType.NON_EEF,
+                    format=ActionFormat.DEFAULT,
+                ),
+                # right_hand
+                ActionConfig(
+                    rep=ActionRepresentation.ABSOLUTE,
+                    type=ActionType.NON_EEF,
+                    format=ActionFormat.DEFAULT,
+                ),
+            ],
+        ),
+        "language": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=["annotation.human.action.task_description"],
         ),
     },
     "libero_panda": {

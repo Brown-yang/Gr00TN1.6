@@ -29,6 +29,12 @@ class EmbodimentTag(Enum):
     The Unitree G1 robot.
     """
 
+    UNITREE_G1_INSPIRE = "unitree_g1_inspire"
+    """
+    The Unitree G1 robot with Inspire dexterous hands.
+    This embodiment is typically arm + hand only (no legs / base commands).
+    """
+
     LIBERO_PANDA = "libero_panda"
     """
     The Libero panda robot.

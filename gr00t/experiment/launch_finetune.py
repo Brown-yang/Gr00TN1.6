@@ -42,6 +42,8 @@ if __name__ == "__main__":
         {
             "data": {
                 "download_cache": False,
+                # 用当前数据集重新计算归一化统计，避免沿用基座 checkpoint 里不完整/不匹配的 embodiment 统计（例如缺 left_leg）
+                "override_pretraining_statistics": True,
                 "datasets": [
                     {
                         "dataset_paths": [ft_config.dataset_path],
